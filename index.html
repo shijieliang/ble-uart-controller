@@ -17,39 +17,40 @@
     }
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body {
-      margin: 0; padding: 20px; background: var(--bg); color: var(--text);
+      margin: 0; padding: 18px; background: var(--bg); color: var(--text);
       display: flex; justify-content: center;
     }
-    .container { width: 100%; max-width: 540px; display: flex; flex-direction: column; gap: 16px; }
+    .container { width: 100%; max-width: 540px; display: flex; flex-direction: column; gap: 14px; }
     .card {
       background: var(--card); border: 1px solid var(--border);
-      border-radius: 14px; padding: 18px;
+      border-radius: 14px; padding: 16px;
     }
     .header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-    h1 { font-size: 1.2rem; margin: 0; }
+    h1 { font-size: 1.15rem; margin: 0; }
+    h2 { font-size: 0.92rem; margin: 0 0 12px 0; color: var(--accent); text-transform: uppercase; letter-spacing: 0.04em; }
     .badge {
       font-size: 0.8rem; padding: 4px 10px; border-radius: 999px;
       background: #334155; color: var(--muted); font-weight: 600;
     }
     .badge.connected { background: rgba(34, 197, 94, 0.2); color: var(--green); }
     button {
-      border: none; border-radius: 10px; padding: 10px 16px; font-size: 0.95rem;
+      border: none; border-radius: 10px; padding: 10px 14px; font-size: 0.9rem;
       font-weight: 600; cursor: pointer; transition: opacity 0.15s ease;
     }
     button:disabled { opacity: 0.4; cursor: not-allowed; }
     .btn-primary { background: var(--accent); color: #0f172a; }
     .btn-start { background: var(--green); color: #052e16; flex: 1; }
     .btn-stop { background: var(--red); color: #fff; flex: 1; }
-    .btn-sub { background: #334155; color: var(--text); }
+    .btn-sub { background: #334155; color: var(--text); font-size: 0.82rem; padding: 8px 10px; }
     .btn-sub.active { background: var(--accent); color: #0f172a; }
-    .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-    .control-group { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .control-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
     .control-group:last-child { margin-bottom: 0; }
-    label { font-size: 0.88rem; color: var(--muted); display: flex; justify-content: space-between; }
+    label { font-size: 0.86rem; color: var(--muted); display: flex; justify-content: space-between; }
     label span { color: var(--text); font-weight: 600; }
     input[type="range"] { width: 100%; accent-color: var(--accent); }
     input[type="number"] {
-      width: 80px; padding: 8px; border-radius: 8px; border: 1px solid var(--border);
+      width: 76px; padding: 8px; border-radius: 8px; border: 1px solid var(--border);
       background: #0f172a; color: var(--text); font-size: 0.95rem;
     }
     .swatches { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -65,8 +66,8 @@
     .telemetry-bar div strong { font-size: 0.95rem; }
     #log {
       background: #020617; border: 1px solid var(--border); border-radius: 10px;
-      padding: 10px; height: 140px; overflow-y: auto; font-family: ui-monospace, monospace;
-      font-size: 0.8rem; color: #cbd5e1; white-space: pre-wrap;
+      padding: 10px; height: 135px; overflow-y: auto; font-family: ui-monospace, monospace;
+      font-size: 0.78rem; color: #cbd5e1; white-space: pre-wrap;
     }
   </style>
 </head>
@@ -74,46 +75,81 @@
   <div class="container">
     <!-- Connection & Telemetry -->
     <div class="card">
-      <div class="header" style="margin-bottom: 14px;">
+      <div class="header" style="margin-bottom: 12px;">
         <div>
           <h1>BrainEntrain BLE</h1>
-          <small style="color: var(--muted);">Periorbital Optical &amp; Binaural Controller</small>
+          <small style="color: var(--muted);">Optical &amp; Binaural Audio Controller</small>
         </div>
         <span id="statusBadge" class="badge">Disconnected</span>
       </div>
-      <div class="row" style="margin-bottom: 14px;">
+      <div class="row" style="margin-bottom: 12px;">
         <button id="connectBtn" class="btn-primary" style="flex: 1;">Connect Device</button>
         <button id="statusBtn" class="btn-sub" disabled>Query Status</button>
       </div>
       <div class="telemetry-bar">
         <div><small>State</small><strong id="telState">—</strong></div>
-        <div><small>Strobe Rate</small><strong id="telFreq">10.0 Hz</strong></div>
+        <div><small>LED Rate</small><strong id="telFreq">10.0 Hz</strong></div>
         <div><small>Battery</small><strong id="telBat">—</strong></div>
       </div>
     </div>
 
-    <!-- Session & Audio Controls -->
+    <!-- Session Control -->
     <div class="card">
+      <h2>Session Control</h2>
       <div class="control-group">
-        <label>Session Control <span>Duration (mins)</span></label>
+        <label>Duration (minutes) <span>Auto-stop timer</span></label>
         <div class="row">
           <input type="number" id="durationInput" min="1" max="60" value="5" />
           <button id="startBtn" class="btn-start" disabled>START</button>
           <button id="stopBtn" class="btn-stop" disabled>STOP</button>
         </div>
       </div>
+    </div>
+
+    <!-- Binaural Audio Controls -->
+    <div class="card">
+      <h2>Binaural Audio Engine</h2>
 
       <div class="control-group">
-        <label>Binaural Audio Beat (400 Hz L / 410 Hz R) <span id="audioLabel">Enabled</span></label>
+        <label>Audio Output <span id="audioLabel">Enabled</span></label>
         <div class="row">
           <button id="audioOnBtn" class="btn-sub active" style="flex: 1;" disabled>Audio ON</button>
           <button id="audioOffBtn" class="btn-sub" style="flex: 1;" disabled>Audio OFF (Mute)</button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <label>Audio Volume <span id="volVal">22%</span></label>
+        <input type="range" id="volSlider" min="0" max="100" step="2" value="22" disabled />
+      </div>
+
+      <div class="control-group">
+        <label>Binaural Beat Difference (R − L) <span id="beatVal">10.0 Hz</span></label>
+        <input type="range" id="beatSlider" min="0.5" max="40.0" step="0.5" value="10.0" disabled />
+        <div class="row">
+          <button class="btn-sub preset-beat" data-beat="4.0" disabled>4 Hz (Delta)</button>
+          <button class="btn-sub preset-beat" data-beat="6.0" disabled>6 Hz (Theta)</button>
+          <button class="btn-sub preset-beat" data-beat="10.0" disabled>10 Hz (Alpha)</button>
+          <button class="btn-sub preset-beat" data-beat="40.0" disabled>40 Hz (Gamma)</button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <label>Carrier Tone Pitch (Left Ear) <span id="carrierVal">400 Hz</span></label>
+        <input type="range" id="carrierSlider" min="100" max="1000" step="10" value="400" disabled />
+        <div class="row">
+          <button class="btn-sub preset-carrier" data-carrier="200" disabled>200 Hz</button>
+          <button class="btn-sub preset-carrier" data-carrier="300" disabled>300 Hz</button>
+          <button class="btn-sub preset-carrier" data-carrier="400" disabled>400 Hz</button>
+          <button class="btn-sub preset-carrier" data-carrier="528" disabled>528 Hz</button>
         </div>
       </div>
     </div>
 
     <!-- Visual LED Controls -->
     <div class="card">
+      <h2>Periorbital LED Array</h2>
+
       <div class="control-group">
         <label>Visual Strobe Frequency <span id="freqVal">10.0 Hz</span></label>
         <input type="range" id="freqSlider" min="0.5" max="40.0" step="0.5" value="10.0" disabled />
@@ -151,7 +187,7 @@
         <label style="margin:0;">Live Device Telemetry</label>
         <button id="clearLogBtn" class="btn-sub" style="padding: 4px 10px; font-size: 0.78rem;">Clear</button>
       </div>
-      <div id="log">Ready. Click "Connect Device" in Chrome or Edge...</div>
+      <div id="log">Ready. Tap "Connect Device"...</div>
     </div>
   </div>
 
@@ -202,7 +238,6 @@
       if (!line) return;
       appendLog(`RX <- ${line}`);
 
-      // Parse format: "15s,STATUS,10.0Hz,Bat:85.0%,Idle"
       const parts = line.split(",");
       if (parts.length >= 5) {
         document.getElementById("telFreq").textContent = parts[2];
@@ -217,7 +252,7 @@
         return;
       }
       if (!navigator.bluetooth) {
-        appendLog("Web Bluetooth is not supported in this browser. Please use Chrome or Edge.");
+        appendLog("Web Bluetooth is not supported in this browser. Use Bluefy on iOS or Chrome/Edge.");
         return;
       }
       try {
@@ -248,6 +283,7 @@
       }
     });
 
+    // Session controls
     document.getElementById("startBtn").addEventListener("click", () => {
       const mins = Math.max(1, parseInt(document.getElementById("durationInput").value || "5", 10));
       sendCommand(`START:${mins}`);
@@ -255,7 +291,7 @@
     document.getElementById("stopBtn").addEventListener("click", () => sendCommand("STOP"));
     document.getElementById("statusBtn").addEventListener("click", () => sendCommand("STATUS"));
 
-    // Audio toggle
+    // Audio ON / OFF toggle
     const audioOnBtn = document.getElementById("audioOnBtn");
     const audioOffBtn = document.getElementById("audioOffBtn");
     audioOnBtn.addEventListener("click", () => {
@@ -271,7 +307,50 @@
       sendCommand("AUDIO:OFF");
     });
 
-    // Frequency slider & presets
+    // Audio Volume slider
+    const volSlider = document.getElementById("volSlider");
+    volSlider.addEventListener("input", () => {
+      document.getElementById("volVal").textContent = `${volSlider.value}%`;
+    });
+    volSlider.addEventListener("change", () => {
+      sendCommand(`VOL:${volSlider.value}`);
+    });
+
+    // Binaural Beat Frequency slider & presets
+    const beatSlider = document.getElementById("beatSlider");
+    beatSlider.addEventListener("input", () => {
+      document.getElementById("beatVal").textContent = `${parseFloat(beatSlider.value).toFixed(1)} Hz`;
+    });
+    beatSlider.addEventListener("change", () => {
+      sendCommand(`BEAT:${parseFloat(beatSlider.value).toFixed(1)}`);
+    });
+    document.querySelectorAll(".preset-beat").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const b = parseFloat(btn.dataset.beat).toFixed(1);
+        beatSlider.value = b;
+        document.getElementById("beatVal").textContent = `${b} Hz`;
+        sendCommand(`BEAT:${b}`);
+      });
+    });
+
+    // Carrier Tone Pitch slider & presets
+    const carrierSlider = document.getElementById("carrierSlider");
+    carrierSlider.addEventListener("input", () => {
+      document.getElementById("carrierVal").textContent = `${carrierSlider.value} Hz`;
+    });
+    carrierSlider.addEventListener("change", () => {
+      sendCommand(`CARRIER:${carrierSlider.value}`);
+    });
+    document.querySelectorAll(".preset-carrier").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const c = btn.dataset.carrier;
+        carrierSlider.value = c;
+        document.getElementById("carrierVal").textContent = `${c} Hz`;
+        sendCommand(`CARRIER:${c}`);
+      });
+    });
+
+    // Visual Strobe Frequency slider & presets
     const freqSlider = document.getElementById("freqSlider");
     freqSlider.addEventListener("input", () => {
       document.getElementById("freqVal").textContent = `${parseFloat(freqSlider.value).toFixed(1)} Hz`;
