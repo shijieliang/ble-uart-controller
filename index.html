@@ -59,11 +59,11 @@
       cursor: pointer;
     }
     .telemetry-bar {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
       background: #0f172a; padding: 10px; border-radius: 10px; text-align: center;
     }
-    .telemetry-bar div small { display: block; color: var(--muted); font-size: 0.72rem; }
-    .telemetry-bar div strong { font-size: 0.95rem; }
+    .telemetry-bar div small { display: block; color: var(--muted); font-size: 0.7rem; }
+    .telemetry-bar div strong { font-size: 0.92rem; }
     #log {
       background: #020617; border: 1px solid var(--border); border-radius: 10px;
       padding: 10px; height: 135px; overflow-y: auto; font-family: ui-monospace, monospace;
@@ -88,6 +88,7 @@
       </div>
       <div class="telemetry-bar">
         <div><small>State</small><strong id="telState">—</strong></div>
+        <div><small>Time Left</small><strong id="telTimeLeft">—</strong></div>
         <div><small>LED Rate</small><strong id="telFreq">10.0 Hz</strong></div>
         <div><small>Battery</small><strong id="telBat">—</strong></div>
       </div>
@@ -198,6 +199,9 @@
 
     let bleDevice = null;
     let rxChar = null;
+    let remainingSeconds = 0;
+    let countdownInterval = null;
+
     const encoder = new TextEncoder();
     const decoder = new TextDecoder();
 
@@ -210,12 +214,41 @@
       logEl.scrollTop = logEl.scrollHeight;
     }
 
+    function formatMMSS(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function startLocalCountdown(seconds) {
+      remainingSeconds = Math.max(0, seconds);
+      document.getElementById("telTimeLeft").textContent = formatMMSS(remainingSeconds);
+      clearInterval(countdownInterval);
+      countdownInterval = setInterval(() => {
+        if (remainingSeconds > 0) {
+          remainingSeconds--;
+          document.getElementById("telTimeLeft").textContent = formatMMSS(remainingSeconds);
+        } else {
+          clearInterval(countdownInterval);
+        }
+      }, 1000);
+    }
+
+    function stopLocalCountdown() {
+      clearInterval(countdownInterval);
+      remainingSeconds = 0;
+      document.getElementById("telTimeLeft").textContent = "—";
+    }
+
     function setConnectedUI(connected) {
       statusBadge.textContent = connected ? "Connected" : "Disconnected";
       statusBadge.classList.toggle("connected", connected);
       document.getElementById("connectBtn").textContent = connected ? "Disconnect" : "Connect Device";
       document.querySelectorAll("button:not(#connectBtn):not(#clearLogBtn), input[type='range'], input[type='color']")
         .forEach(el => el.disabled = !connected);
+      if (!connected) {
+        stopLocalCountdown();
+      }
     }
 
     async function sendCommand(cmd) {
@@ -243,6 +276,17 @@
         document.getElementById("telFreq").textContent = parts[2];
         document.getElementById("telBat").textContent = parts[3].replace("Bat:", "");
         document.getElementById("telState").textContent = parts[4];
+      }
+
+      const remPart = parts.find(p => p.startsWith("Rem:"));
+      if (remPart) {
+        const sec = parseInt(remPart.replace("Rem:", "").replace("s", ""), 10);
+        if (!isNaN(sec)) {
+          sec > 0 ? startLocalCountdown(sec) : stopLocalCountdown();
+        }
+      }
+      if (line.includes("Session completed") || line.includes("Session stopped")) {
+        stopLocalCountdown();
       }
     }
 
@@ -286,9 +330,13 @@
     // Session controls
     document.getElementById("startBtn").addEventListener("click", () => {
       const mins = Math.max(1, parseInt(document.getElementById("durationInput").value || "5", 10));
+      startLocalCountdown(mins * 60);
       sendCommand(`START:${mins}`);
     });
-    document.getElementById("stopBtn").addEventListener("click", () => sendCommand("STOP"));
+    document.getElementById("stopBtn").addEventListener("click", () => {
+      stopLocalCountdown();
+      sendCommand("STOP");
+    });
     document.getElementById("statusBtn").addEventListener("click", () => sendCommand("STATUS"));
 
     // Audio ON / OFF toggle
